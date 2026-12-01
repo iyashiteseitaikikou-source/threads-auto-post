@@ -29,15 +29,12 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "slot=${{ github.event.inputs.time_slot }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 22 * * *" ]; then
+            echo "slot=07" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 3 * * *" ]; then
+            echo "slot=12" >> $GITHUB_OUTPUT
           else
-            HOUR=$(TZ="Asia/Tokyo" date +%H)
-            if [ "$HOUR" = "07" ]; then
-              echo "slot=07" >> $GITHUB_OUTPUT
-            elif [ "$HOUR" = "12" ]; then
-              echo "slot=12" >> $GITHUB_OUTPUT
-            else
-              echo "slot=21" >> $GITHUB_OUTPUT
-            fi
+            echo "slot=21" >> $GITHUB_OUTPUT
           fi
 
       - name: Threadsに投稿
