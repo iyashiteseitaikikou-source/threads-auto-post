@@ -4,7 +4,7 @@ import json
 import glob
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timedelta
 import pytz
 
 ACCESS_TOKEN = os.environ["THREADS_ACCESS_TOKEN"]
@@ -12,7 +12,11 @@ USER_ID = os.environ["THREADS_USER_ID"]
 TIME_SLOT = os.environ["TIME_SLOT"]  # "07", "12", "21"
 
 JST = pytz.timezone("Asia/Tokyo")
-today = datetime.now(JST).strftime("%Y-%m-%d")
+now = datetime.now(JST)
+# GitHubの実行は数時間遅れることがあるため、予定時刻より前なら前日分とみなす
+if now.hour < int(TIME_SLOT):
+    now -= timedelta(days=1)
+today = now.strftime("%Y-%m-%d")
 
 post_text = None
 for path in sorted(glob.glob("posts/*.json")):
